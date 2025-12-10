@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="fas fa-cog"></i> Settings</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-palette"></i> Theme Settings</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Choose Theme</label>
+                        <select class="form-select" name="theme">
+                            <option value="light" {% if user.theme == 'light' %}selected{% endif %}>Light Theme</option>
+                            <option value="dark" {% if user.theme == 'dark' %}selected{% endif %}>Dark Theme</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save Settings</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-user"></i> Account Information</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Name:</strong> {{ user.name }}</p>
+                <p><strong>Email:</strong> {{ user.email }}</p>
+                <p><strong>Current Theme:</strong> {{ user.theme|title }}</p>
+                <hr>
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Security Note:</strong> Your Gmail app password is stored securely and encrypted.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-info-circle"></i> About Email Summarizer</h5>
+            </div>
+            <div class="card-body">
+                <p>This application helps you quickly summarize your emails using AI technology.</p>
+                <ul>
+                    <li>Secure Gmail integration using app passwords</li>
+                    <li>AI-powered summaries using advanced language models</li>
+                    <li>History tracking of all your summaries</li>
+                    <li>Dashboard with email statistics</li>
+                </ul>
+                <hr>
+                <div class="text-center">
+                    <a href="/logout" class="btn btn-danger">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

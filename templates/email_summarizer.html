@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="fas fa-envelope-open-text"></i> Email Summarizer</h1>
+    <button class="btn btn-primary" onclick="loadEmails()"><i class="fas fa-sync"></i> Load Emails</button>
+</div>
+
+<div id="emails"></div>
+
+<script>
+    async function loadEmails() {
+        document.getElementById('emails').innerHTML = '<div class="text-center"><div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div><p>Loading emails...</p></div>';
+        
+        try {
+            const response = await fetch('/api/emails');
+            console.log('Response status:', response.status);
+            const data = await response.json();
+            console.log('Response data:', data);
+            
+            if (data.error) {
+                document.getElementById('emails').innerHTML = '<div class="alert alert-danger">Error: ' + data.error + '</div>';
+                return;
+            }
+            
+            if (!Array.isArray(data)) {
+                document.getElementById('emails').innerHTML = '<div class="alert alert-danger">Error: Invalid response format. Got: ' + typeof data + '</div>';
+                console.error('Invalid data format:', data);
+                return;
+            }
+            
+            console.log('Loaded emails:', data.length);
+            let html = `<div class="alert alert-info mb-3">Loaded ${data.length} emails</div>`;
+            let displayedCount = 0;
+            
+            data.forEach((email, index) => {
+                try {
+                    // Clean and escape email data to prevent HTML/JS injection
+                    const cleanSender = (email.sender || 'Unknown Sender').replace(/[<>"']/g, '');
+                    const cleanSubject = (email.subject || 'No Subject').replace(/[<>"']/g, '');
+                    const cleanDate = (email.date || 'Unknown Date').replace(/[<>"']/g, '');
+                    const cleanBody = (email.body || 'No content').replace(/[<>"']/g, '').substring(0, 300);
+                    const cleanId = (email.id || 'email_' + index).replace(/[^a-zA-Z0-9_-]/g, '');
+                    
+                    html += `
+                        <div class="card mb-3">
+                            <div class="card-header">
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <strong>From:</strong> ${cleanSender}<br>
+                                        <strong>Subject:</strong> ${cleanSubject}<br>
+                                        <strong>Date:</strong> ${cleanDate}
+                                    </div>
+                                    <div class="col-md-4 text-end">
+                                        <button class="btn btn-success btn-sm" onclick="summarizeEmail('${cleanId}')">
+                                            <i class="fas fa-magic"></i> Generate Summary
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-muted">${cleanBody}...</p>
+                                <div id="summary-${cleanId}"></div>
+                            </div>
+                        </div>
+                    `;
+                    displayedCount++;
+                } catch (error) {
+                    console.error('Error rendering email', index, ':', error);
+                    html += `<div class="alert alert-warning">Error displaying email ${index + 1}</div>`;
+                }
+            });
+            
+            html += `<div class="alert alert-success mt-3">Successfully displayed ${displayedCount} out of ${data.length} emails</div>`;
+            
+            document.getElementById('emails').innerHTML = html;
+        } catch (error) {
+            console.error('Email loading error:', error);
+            document.getElementById('emails').innerHTML = '<div class="alert alert-danger">Error loading emails: ' + error.message + '<br>Check browser console for details.</div>';
+        }
+    }
+
+    async function summarizeEmail(emailId) {
+        const summaryDiv = document.getElementById(`summary-${emailId}`);
+        summaryDiv.innerHTML = '<div class="alert alert-info"><div class="spinner-border spinner-border-sm" role="status"></div> Generating summary...</div>';
+        
+        try {
+            const response = await fetch(`/api/summarize/${emailId}`);
+            const data = await response.json();
+            
+            if (data.error) {
+                summaryDiv.innerHTML = '<div class="alert alert-danger">Error: ' + data.error + '</div>';
+            } else {
+                summaryDiv.innerHTML = '<div class="alert alert-success"><strong><i class="fas fa-file-alt"></i> Summary:</strong> ' + data.summary + '</div>';
+                
+                // Refresh dashboard if it exists (when user goes back)
+                if (window.parent && window.parent.refreshDashboard) {
+                    window.parent.refreshDashboard();
+                }
+                
+                // Show success notification
+                const notification = document.createElement('div');
+                notification.className = 'alert alert-info alert-dismissible fade show position-fixed';
+                notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; width: 300px;';
+                notification.innerHTML = `
+                    <i class="fas fa-check-circle me-2"></i>Summary generated! Dashboard updated.
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                `;
+                document.body.appendChild(notification);
+                
+                // Auto-remove notification after 3 seconds
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 3000);
+            }
+        } catch (error) {
+            summaryDiv.innerHTML = '<div class="alert alert-danger">Error generating summary: ' + error.message + '</div>';
+        }
+    }
+    
+    // Auto-load emails on page load
+    loadEmails();
+</script>
+{% endblock %}

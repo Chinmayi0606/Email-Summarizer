@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="fas fa-history"></i> Summary History</h1>
+</div>
+
+{% if summaries %}
+<div class="row">
+    {% for summary in summaries %}
+    <div class="col-md-12 mb-3">
+        <div class="card">
+            <div class="card-header">
+                <div class="row">
+                    <div class="col-md-8">
+                        <strong>Subject:</strong> {{ summary.subject }}<br>
+                        <strong>From:</strong> {{ summary.sender }}
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <small class="text-muted">{{ summary.date }}</small>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-light">
+                    <strong><i class="fas fa-file-alt"></i> Summary:</strong><br>
+                    {{ summary.summary }}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center mt-5">
+    <i class="fas fa-inbox fa-5x text-muted mb-3"></i>
+    <h3 class="text-muted">No summaries yet</h3>
+    <p class="text-muted">Start by generating some email summaries!</p>
+    <a href="/email-summarizer" class="btn btn-primary">
+        <i class="fas fa-envelope-open-text"></i> Go to Email Summarizer
+    </a>
+</div>
+{% endif %}
+{% endblock %}

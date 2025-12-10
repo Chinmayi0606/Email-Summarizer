@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block auth_content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header text-center">
+                    <h3><i class="fas fa-user-plus"></i> Create Account</h3>
+                </div>
+                <div class="card-body">
+                    {% if error %}
+                    <div class="alert alert-danger">{{ error }}</div>
+                    {% endif %}
+                    
+                    <div class="alert alert-info">
+                        <h5><i class="fas fa-info-circle"></i> How to create Gmail App Password:</h5>
+                        <ol>
+                            <li>Go to your <a href="https://myaccount.google.com/" target="_blank">Google Account</a></li>
+                            <li>Click on "Security" in the left sidebar</li>
+                            <li>Under "Signing in to Google", click "2-Step Verification" (enable if not already)</li>
+                            <li>Scroll down and click "App passwords"</li>
+                            <li>Select "Mail" and your device, then click "Generate"</li>
+                            <li>Copy the 16-character password and paste it below</li>
+                        </ol>
+                    </div>
+                    
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-control" name="name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Gmail Address</label>
+                            <input type="email" class="form-control" name="email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-control" name="password" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Gmail App Password</label>
+                            <input type="text" class="form-control" name="app_password" placeholder="16-character app password" required>
+                            <div class="form-text">This is NOT your Gmail password. Follow the steps above to create one.</div>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">Create Account</button>
+                    </form>
+                    
+                    <div class="text-center mt-3">
+                        <p>Already have an account? <a href="/login">Login here</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="fas fa-tachometer-alt"></i> Dashboard</h1>
+    <button class="btn btn-outline-primary" onclick="loadDashboardData()">
+        <i class="fas fa-sync-alt"></i> Refresh Data
+    </button>
+</div>
+
+<div class="row">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title">Total Emails</h5>
+                        <h2 id="totalEmails">-</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-envelope fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card text-white bg-success mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title">Summaries Generated</h5>
+                        <h2 id="totalSummaries">-</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-file-alt fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card text-white bg-warning mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title">Unread Emails</h5>
+                        <h2 id="unreadEmails">-</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-envelope-open fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card text-white bg-info mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title">Today's Activity</h5>
+                        <h2 id="todayActivity">-</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-chart-line fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-chart-bar"></i> Email Statistics</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="emailChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-clock"></i> Recent Activity</h5>
+            </div>
+            <div class="card-body">
+                <div id="recentActivity">
+                    <div class="text-center text-muted">
+                        <i class="fas fa-clock fa-2x mb-2"></i>
+                        <p>No recent activity</p>
+                        <small>Generate some email summaries to see activity here</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Load dashboard data
+    async function loadDashboardData() {
+        try {
+            const response = await fetch('/api/dashboard-stats');
+            const stats = await response.json();
+            
+            if (stats.error) {
+                console.error('Dashboard error:', stats.error);
+                return;
+            }
+            
+            document.getElementById('totalEmails').textContent = stats.total_emails || '0';
+            document.getElementById('totalSummaries').textContent = stats.total_summaries || '0';
+            document.getElementById('unreadEmails').textContent = stats.unread_emails || '0';
+            document.getElementById('todayActivity').textContent = stats.today_activity || '0';
+            
+            // Update recent activity
+            if (stats.total_summaries > 0) {
+                document.getElementById('recentActivity').innerHTML = `
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas fa-envelope" style="color: #007bff;" me-2"></i>
+                                <strong>Total Emails</strong>
+                            </div>
+                            <span class="badge rounded-pill" style="background-color: #007bff;">${stats.total_emails}</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas fa-file-alt" style="color: #28a745;" me-2"></i>
+                                <strong>Summaries Generated</strong>
+                            </div>
+                            <span class="badge rounded-pill" style="background-color: #28a745;">${stats.total_summaries}</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas fa-envelope-open" style="color: #ffc107;" me-2"></i>
+                                <strong>Unread Emails</strong>
+                            </div>
+                            <span class="badge rounded-pill" style="background-color: #ffc107; color: #000;">${stats.unread_emails}</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas fa-calendar-day" style="color: #17a2b8;" me-2"></i>
+                                <strong>Today's Activity</strong>
+                            </div>
+                            <span class="badge rounded-pill" style="background-color: #17a2b8;">${stats.today_activity}</span>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Update chart with real data
+            emailChart.data.datasets[0].data = [
+                stats.total_emails, // Total Emails (blue)
+                stats.total_summaries, // Summaries Generated (green)
+                stats.unread_emails, // Unread Emails (orange)
+                stats.today_activity // Today Activity (sky blue)
+            ];
+            emailChart.update();
+            
+        } catch (error) {
+            console.error('Error loading dashboard data:', error);
+            // Show default values on error
+            document.getElementById('totalEmails').textContent = '0';
+            document.getElementById('totalSummaries').textContent = '0';
+            document.getElementById('unreadEmails').textContent = '0';
+            document.getElementById('todayActivity').textContent = '0';
+        }
+    }
+    
+    // Create email chart
+    const ctx = document.getElementById('emailChart').getContext('2d');
+    const emailChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Total Emails', 'Summaries Generated', 'Unread Emails', 'Today Activity'],
+            datasets: [{
+                data: [0, 0, 0, 0],
+                backgroundColor: ['#007bff', '#28a745', '#ffc107', '#17a2b8']
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+    
+    // Function to refresh dashboard (can be called from other pages)
+    window.refreshDashboard = function() {
+        loadDashboardData();
+    };
+    
+    // Auto-refresh every 30 seconds
+    setInterval(loadDashboardData, 30000);
+    
+    // Load data on page load
+    loadDashboardData();
+</script>
+{% endblock %}
